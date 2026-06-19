@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master University & Counselling Training Portal - Premium</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        /* Default Light Theme Variables */
+        :root {
+            --bg-base: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --primary: #b48529; /* Darker Gold for Light Mode */
+            --primary-glow: rgba(180, 133, 41, 0.2);
+            --accent: #4f46e5;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-light: rgba(0, 0, 0, 0.1);
+            --glass: rgba(255, 255, 255, 0.9);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --success: #10b981;
+            
+            --font-main: 'Inter', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+            --font-tech: 'JetBrains Mono', monospace;
+        }
+
+        /* Dark Theme Variables (Enabled via data-theme="dark") */
+        [data-theme="dark"] {
+            --bg-base: #0a0a0c;
+            --bg-surface: rgba(22, 22, 26, 0.75);
+            --primary: #cda34f;
+            --primary-glow: rgba(205, 163, 79, 0.3);
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --glass: rgba(18, 18, 23, 0.65);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.05);
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 15px;
+            letter-spacing: 0.2px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Subtle Premium Background Mesh */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: 
+                radial-gradient(circle at 15% 50%, var(--accent-glow), transparent 50%),
+                radial-gradient(circle at 85% 30%, var(--primary-glow), transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+            transition: background 0.3s ease;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 320px;
+            background: var(--bg-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-light);
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            padding: 35px 25px;
+            overflow-y: auto;
+            z-index: 100;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 3px; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+
+        .sidebar h2 {
+            font-family: var(--font-heading);
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+            letter-spacing: 1px;
+        }
+
+        .sidebar h2 span { color: var(--primary); }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 15px;
+        }
+
+        .subtitle {
+            font-family: var(--font-tech);
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .theme-toggle-btn {
+            background: var(--border-light);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+        .theme-toggle-btn:hover { background: var(--primary-glow); color: var(--primary); }
+
+        .nav-group { margin-bottom: 28px; }
+
+        .nav-group-title {
+            font-family: var(--font-tech);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-left: 12px;
+            font-weight: 500;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 16px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-main);
+            text-align: left;
+            font-size: 14px;
+            font-family: var(--font-main);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-btn:hover {
+            color: var(--primary);
+            background: var(--primary-glow);
+            transform: translateX(3px);
+        }
+
+        .nav-btn.active {
+            color: var(--bg-base);
+            background: var(--primary);
+            font-weight: 600;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .tool-btn { color: var(--accent); border: 1px solid var(--accent-glow); font-weight: 600; }
+        .tool-btn:hover { background: var(--accent-glow); color: var(--accent); }
+        .tool-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 15px var(--accent-glow); }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: 320px;
+            flex: 1;
+            padding: 50px;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* Premium Header Banner */
+        .header-banner {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--primary);
+        }
+
+        .header-banner h1 {
+            font-family: var(--font-heading);
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: var(--text-main);
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .header-banner p { color: var(--text-muted); font-size: 15px; max-width: 700px; line-height: 1.7; }
+
+        /* Chapter Animations */
+        .chapter-section { display: none; opacity: 0; }
+        .chapter-section.active { display: block; animation: fadeIn 0.5s ease forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 26px;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-light);
+            margin-left: 20px;
+        }
+
+        /* Premium Cards */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 14px;
+            border: 1px solid var(--border-light);
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-4px); border-color: var(--primary); }
+
+        .card h3 {
+            font-family: var(--font-heading);
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+
+        .card h3::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .card.accent-card h3::before { background: var(--primary); }
+
+        /* Accordions */
+        details.accordion {
+            background: rgba(0,0,0,0.02);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        [data-theme="dark"] details.accordion { background: rgba(255,255,255,0.02); }
+        
+        details.accordion summary {
+            padding: 18px 20px;
+            font-family: var(--font-heading);
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--text-main);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        details.accordion summary::after {
+            content: '+';
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: bold;
+        }
+        details.accordion[open] summary::after { content: '-'; }
+        details.accordion[open] summary { border-bottom: 1px solid var(--border-light); background: var(--primary-glow); }
+        .accordion-content { padding: 20px; }
+
+        /* Lists & Typography */
+        ul, ol { padding-left: 20px; margin-bottom: 15px; }
+        li { margin-bottom: 12px; color: var(--text-main); }
+        li strong { color: var(--text-main); font-weight: 600; }
+
+        /* Sleek Tables */
+        .table-responsive { width: 100%; overflow-x: auto; margin: 15px 0; border-radius: 10px; border: 1px solid var(--border-light); }
+        table { width: 100%; border-collapse: collapse; text-align: left; background: var(--glass); }
+        th { 
+            background: var(--border-light); 
+            color: var(--text-main); 
+            padding: 16px 20px; 
+            font-family: var(--font-main); 
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        td { 
+            padding: 16px 20px; 
+            border-bottom: 1px solid var(--border-light); 
+            color: var(--text-main);
+            font-size: 14px; 
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--primary-glow); }
+
+        /* Chat Script Dialogue Style */
+        .dialogue-container { 
+            background: rgba(0,0,0,0.05); 
+            border: 1px solid var(--border-light); 
+            border-radius: 12px; 
+            padding: 20px; 
+            max-height: 400px; 
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        [data-theme="dark"] .dialogue-container { background: rgba(10, 10, 12, 0.4); }
+        .dialogue-container::-webkit-scrollbar { width: 4px; }
+        .dialogue-container::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
+        
+        .line { padding: 14px 18px; border-radius: 12px; font-size: 14px; line-height: 1.6; max-width: 85%; }
+        .line .speaker { 
+            display: block; font-family: var(--font-tech); font-size: 11px; margin-bottom: 6px; 
+            text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold;
+        }
+        .line.counsellor { 
+            background: var(--accent-glow); border: 1px solid var(--accent); align-self: flex-start; border-bottom-left-radius: 2px;
+        }
+        .line.counsellor .speaker { color: var(--accent); }
+        .line.student { 
+            background: var(--border-light); border: 1px solid var(--border-light); align-self: flex-end; border-bottom-right-radius: 2px;
+        }
+        .line.student .speaker { color: var(--text-muted); }
+
+        /* Elegant Badges */
+        .badge { 
+            display: inline-block; padding: 6px 12px; font-size: 12px; font-weight: 500; 
+            border-radius: 6px; margin-right: 8px; margin-bottom: 8px; 
+            background: var(--border-light); border: 1px solid var(--border-light);
+        }
+        .badge-primary { color: var(--text-main); }
+        .badge-accent { color: var(--primary); border-color: var(--primary-glow); background: var(--primary-glow); }
+
+        /* Alerts & Callouts */
+        .important-note { background: var(--danger-bg); border-left: 3px solid var(--danger); padding: 24px; border-radius: 8px; color: var(--danger); font-size: 14px; }
+        .callout { background: var(--border-light); border: 1px solid var(--border-light); padding: 20px; border-radius: 8px; font-size: 14px; }
+
+        /* Floating HUD Metrics */
+        .metrics-bar { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .metric-item { 
+            background: var(--glass); border: 1px solid var(--border-light); padding: 12px 20px; 
+            border-radius: 8px; font-size: 13px; color: var(--text-main); display: flex; align-items: center; gap: 8px;
+        }
+        .metric-item strong { color: var(--primary); font-weight: 600; }
+
+        /* Back to Top Button */
+        #backToTop {
+            position: fixed; bottom: 30px; right: 30px; background: var(--primary); color: #fff;
+            width: 45px; height: 45px; border-radius: 50%; border: none; font-size: 20px;
+            cursor: pointer; box-shadow: 0 4px 15px var(--primary-glow); display: none; z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        #backToTop:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--primary-glow); }
+
+        /* Utility Classes (Cleaning Inline CSS) */
+        .mt-15 { margin-top: 15px; } .mt-20 { margin-top: 20px; } .mt-24 { margin-top: 24px; }
+        .mb-0 { margin-bottom: 0 !important; } .mb-10 { margin-bottom: 10px; } .mb-15 { margin-bottom: 15px; }
+        .text-white { color: var(--text-main) !important; } .text-primary { color: var(--primary) !important; }
+        .text-danger { color: var(--danger) !important; } .text-muted { color: var(--text-muted) !important; } .text-success { color: var(--success) !important; }
+
+        /* ==== INTERACTIVE TOOL STYLES ==== */
+        .tool-form-group { margin-bottom: 24px; }
+        .tool-form-group label { display: block; color: var(--text-muted); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+        .tool-select, .tool-input {
+            width: 100%; padding: 14px 16px; background: var(--bg-base); border: 1px solid var(--border-light);
+            color: var(--text-main); border-radius: 8px; font-family: var(--font-main); font-size: 14px; outline: none; transition: all 0.2s ease;
+        }
+        .tool-select {
+            appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2394a3b8%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat; background-position: right 16px top 50%; background-size: 10px auto;
+        }
+        .tool-select:focus, .tool-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        
+        .btn-group { display: flex; gap: 15px; margin-top: 10px; }
+        .btn-primary, .btn-secondary {
+            flex: 1; padding: 16px; border: none; font-family: var(--font-heading); font-size: 15px; font-weight: 600;
+            border-radius: 8px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--primary-glow); }
+        .btn-secondary { background: var(--border-light); color: var(--text-main); }
+        .btn-secondary:hover { background: var(--text-muted); color: #fff; }
+
+        #tool-result { margin-top: 35px; display: none; border: 1px solid var(--border-light); padding: 30px; border-radius: 12px; background: var(--glass); animation: fadeIn 0.4s ease; }
+        .match-badge { font-family: var(--font-heading); font-size: 18px; color: var(--text-main); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .go-to-btn { display: inline-block; margin-top: 20px; padding: 12px 24px; background: var(--text-main); color: var(--bg-base); border-radius: 6px; text-decoration: none; font-weight: bold; cursor: pointer; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; position: static; height: auto; padding: 20px; border-right: none; border-bottom: 1px solid var(--border-light); display: flex; flex-wrap: wrap; gap: 20px;}
+            .sidebar-header { width: 100%; margin-bottom: 15px; }
+            .nav-group { margin-bottom: 0; flex: 1; min-width: 200px;}
+            .main-content { margin-left: 0; padding: 25px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div>
+                <h2>CV<span>_Nexus</span></h2>
+                <div class="subtitle">v5.2 // Pro Loan & Matcher Engine</div>
+            </div>
+            <button class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">🌓</button>
+        </div>
+        
+        <div class="nav-group">
+            <div class="nav-group-title">Smart Utilities</div>
+            <button class="nav-btn tool-btn mb-10" onclick="showChapter('matcher')">🎯 Univ Matcher Tool</button>
+            <button class="nav-btn tool-btn mb-10" onclick="showChapter('calculator')">🧮 EMI & Fee Calculator</button>
+            <button class="nav-btn tool-btn" onclick="showChapter('matrix')">📊 Quick Compare Matrix</button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">Universities</div>
+            <button class="nav-btn active" onclick="showChapter('sanskriti')">Sanskriti Univ (SU)</button>
+            <button class="nav-btn" onclick="showChapter('kalinga')">Kalinga Univ (KU)</button>
+            <button class="nav-btn" onclick="showChapter('lingayas')">Lingaya's Vidyapeeth</button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">Regulations</div>
+            <button class="nav-btn" onclick="showChapter('collegevidya')">CV Core Directives</button>
+            <button class="nav-btn" onclick="showChapter('aicte')">AICTE Legal Timeline</button>
+            <button class="nav-btn" onclick="showChapter('regions')">Geofence: NCR Radar</button>
+        </div>
+
+        <div class="nav-group">
+            <div class="nav-group-title">Execution</div>
+            <button class="nav-btn" onclick="showChapter('conversion')">Conversion Algorithm</button>
+            <button class="nav-btn" onclick="showChapter('scripts')">Simulation Scripts</button>
+            <button class="nav-btn" onclick="showChapter('qaaudit')">QA Audit Matrix</button>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div class="header-banner">
+            <h1>Corporate Operational Database</h1>
+            <p>100% Comprehensive Repository. Zero data truncation. Fully responsive premium interface loaded with smart utilities.</p>
+        </div>
+
+        <!-- QUICK COMPARE MATRIX -->
+        <div id="matrix" class="chapter-section">
+            <h2 class="section-title">Quick Comparison Matrix (Cheat Sheet)</h2>
+            <div class="card">
+                <h3>At-a-Glance Partner Overview</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>University</th>
+                                <th>Sectors Accepted</th>
+                                <th>Base Eligibility</th>
+                                <th>Fee (Per Sem)</th>
+                                <th>Geofence / Rule</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong class="text-primary">Sanskriti Univ</strong></td>
+                                <td>Private Only</td>
+                                <td>45% Gen | 40% Res</td>
+                                <td>₹48,500</td>
+                                <td>Pan-India (No Limits)</td>
+                            </tr>
+                            <tr>
+                                <td><strong class="text-primary">Kalinga Univ</strong></td>
+                                <td>Private Only</td>
+                                <td>45% Gen | 40% Res</td>
+                                <td>₹52,900</td>
+                                <td>Strict Map / NCR Only</td>
+                            </tr>
+                            <tr>
+                                <td><strong class="text-primary">Lingaya's Vidyapeeth</strong></td>
+                                <td><span class="badge badge-accent mb-0">Govt & Private</span></td>
+                                <td>Flat 50% All</td>
+                                <td>₹67,500</td>
+                                <td><span class="text-danger">Strict 75 KM from Faridabad</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: ADVANCED EMI & SCHOLARSHIP CALCULATOR -->
+        <div id="calculator" class="chapter-section">
+            <h2 class="section-title">Advanced Fee & EMI Engine (Loan Precision)</h2>
+            <div class="card">
+                <h3>Calculate 100% Accurate Financial Outflows</h3>
+                <p class="text-muted mb-24">Rule: Registration is One-Time. Exam fees are fixed. Scholarships ONLY apply to the Course/Tuition Fee base.</p>
+                
+                <div class="grid-3">
+                    <div class="tool-form-group">
+                        <label>Select University</label>
+                        <select id="c_univ" class="tool-select" onchange="autoFillFees()">
+                            <option value="custom">-- Select to Auto-Fill --</option>
+                            <option value="su">Sanskriti Univ (SU)</option>
+                            <option value="ku">Kalinga Univ (KU)</option>
+                            <option value="lv">Lingaya's Vidyapeeth (LV)</option>
+                        </select>
+                    </div>
+                    <div class="tool-form-group">
+                        <label>Course Fee (Per Sem) ₹</label>
+                        <input type="number" id="c_course" class="tool-input" value="0">
+                    </div>
+                    <div class="tool-form-group">
+                        <label>Exam Fee (Per Sem) ₹</label>
+                        <input type="number" id="c_exam" class="tool-input" value="0">
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="tool-form-group">
+                        <label>Registration Fee (One-Time) ₹</label>
+                        <input type="number" id="c_reg" class="tool-input" value="0">
+                    </div>
+                    <div class="tool-form-group">
+                        <label>Total Semesters to Calculate</label>
+                        <select id="c_sems" class="tool-select">
+                            <option value="1">1 Semester Only</option>
+                            <option value="2">Annual (2 Semesters)</option>
+                            <option value="6" selected>Full Course (B.Tech - 6 Sems)</option>
+                        </select>
+                    </div>
+                    <div class="tool-form-group">
+                        <label>Downpayment / Upfront Paid ₹</label>
+                        <input type="number" id="c_downpayment" class="tool-input" value="0" placeholder="e.g. 50000">
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="tool-form-group">
+                        <label>Scholarship Percentage</label>
+                        <select id="c_schol_percent" class="tool-select">
+                            <option value="0">0% (No Scholarship)</option>
+                            <option value="10">10% Off</option>
+                            <option value="15">15% Off</option>
+                            <option value="20">20% Off</option>
+                            <option value="25">25% Off</option>
+                        </select>
+                    </div>
+                    <div class="tool-form-group">
+                        <label>Scholarship Applied On</label>
+                        <select id="c_schol_scope" class="tool-select">
+                            <option value="total">Total Selected Semesters</option>
+                            <option value="annual">Annual Course Fee (2 Sems Only)</option>
+                            <option value="single">Single Semester Course Fee Only</option>
+                        </select>
+                    </div>
+                    <div class="tool-form-group">
+                        <label>EMI Tenure (Months)</label>
+                        <select id="c_tenure" class="tool-select">
+                            <option value="6">6 Months</option>
+                            <option value="12" selected>12 Months</option>
+                            <option value="18">18 Months</option>
+                            <option value="24">24 Months</option>
+                            <option value="36">36 Months</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="calculateFee()">Generate Financial Breakdown</button>
+
+                <div class="mt-24 mb-0" id="calc-result" style="display:none; flex-direction: column; gap: 15px;">
+                    <div class="grid-3 mb-0">
+                        <div class="metric-item" style="border-color: var(--border-light);">
+                            Total Base Gross: <strong id="res_gross">₹0</strong>
+                        </div>
+                        <div class="metric-item" style="border-color: var(--success); background: rgba(16, 185, 129, 0.05);">
+                            Scholarship Saved: <strong id="res_saved" class="text-success">₹0</strong>
+                        </div>
+                        <div class="metric-item" style="border-color: var(--primary);">
+                            Net Amount Payable: <strong id="res_net" class="text-primary">₹0</strong>
+                        </div>
+                    </div>
+                    <div class="grid-2 mb-0">
+                        <div class="metric-item" style="border-color: var(--danger); background: rgba(239, 68, 68, 0.05);">
+                            Loan Amount (After Downpayment): <strong id="res_loan" class="text-danger">₹0</strong>
+                        </div>
+                        <div class="metric-item" style="border-color: var(--accent); background: var(--accent-glow); font-size: 16px;">
+                            Monthly EMI: <strong id="res_emi" style="color: var(--accent); font-size: 20px;">₹0 / mo</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE MATCHER TOOL -->
+        <div id="matcher" class="chapter-section">
+            <h2 class="section-title">Target University Recommendation Engine</h2>
+            
+            <div class="card">
+                <h3>Configure Student Profile Parameters</h3>
+                <p class="text-muted mb-24">Use this diagnostic tool during the Discovery Phase to instantly isolate the correct partner university based on hard eligibility rules.</p>
+                
+                <form id="matcherForm">
+                    <div class="grid-2">
+                        <div class="tool-form-group">
+                            <label>Employment Sector</label>
+                            <select id="t_sector" class="tool-select">
+                                <option value="private">Private Sector / Self-Employed</option>
+                                <option value="govt">Government Sector</option>
+                            </select>
+                        </div>
+                        <div class="tool-form-group">
+                            <label>Geographical Location (All States & Clear Target Regions)</label>
+                            <select id="t_location" class="tool-select">
+                                <option value="delhi_ncr">Delhi NCR (All Districts)</option>
+                                <option value="haryana_ncr">Haryana (Faridabad, Gurugram, Palwal, Sonipat, Panipat, etc.)</option>
+                                <option value="up_ncr">Uttar Pradesh (Noida, Ghaziabad, Meerut, Hapur, Bulandshahr, etc.)</option>
+                                <option value="rajasthan_ncr">Rajasthan (Alwar, Bharatpur)</option>
+                                <option value="chhattisgarh">Chhattisgarh (Raipur - Map Approved Zone)</option>
+                                <option value="madhya_pradesh">Madhya Pradesh (Map Approved Zone)</option>
+                                <option value="maharashtra">Maharashtra (Map Approved Zone)</option>
+                                <option value="karnataka">Karnataka (Map Approved Zone)</option>
+                                <option value="telangana">Telangana (Map Approved Zone)</option>
+                                <option value="andhra_pradesh">Andhra Pradesh (Map Approved Zone)</option>
+                                <option value="odisha">Odisha (Map Approved Zone)</option>
+                                <option value="jharkhand">Jharkhand (Ranchi - Map Approved Zone)</option>
+                                <option value="other_states">Other States (Outside Target Radar)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="tool-form-group">
+                            <label>Previous Qualification</label>
+                            <select id="t_qual" class="tool-select">
+                                <option value="diploma">Polytechnic Diploma</option>
+                                <option value="bsc_math">B.Sc / B.Voc (With 12th Maths)</option>
+                                <option value="bsc_nomath">B.Sc / B.Voc (NO Maths in 12th)</option>
+                            </select>
+                        </div>
+                        <div class="tool-form-group">
+                            <label>Total Budget Range (Per Semester)</label>
+                            <select id="t_budget" class="tool-select">
+                                <option value="low">₹45,000 - ₹50,000 (Budget Conscious)</option>
+                                <option value="mid">₹50,000 - ₹55,000 (Mid-Range)</option>
+                                <option value="high">₹60,000+ (Premium Range)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="tool-form-group">
+                            <label>Academic Percentage (Diploma/B.Sc/B.Tech/BE)</label>
+                            <select id="t_percentage" class="tool-select">
+                                <option value="below_40">Below 40% (Fail)</option>
+                                <option value="40_44">40% to 44%</option>
+                                <option value="45_49">45% to 49%</option>
+                                <option value="50_plus">50% and Above</option>
+                            </select>
+                        </div>
+                        <div class="tool-form-group">
+                            <label>Caste Category</label>
+                            <select id="t_category" class="tool-select">
+                                <option value="general">General</option>
+                                <option value="reserved">OBC / SC / ST</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn-primary" onclick="runMatcher()">Execute Diagnostic Scan</button>
+                        <button type="reset" class="btn-secondary" onclick="resetMatcher()">Reset Form</button>
+                    </div>
+                </form>
+
+                <div id="tool-result">
+                    <div class="match-badge" id="res_title">ANALYZING...</div>
+                    <ul id="res_reasons" class="text-muted mt-20" style="padding-left: 20px; font-size: 14px;"></ul>
+                    <div id="res_action"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAPTER 1: SANSKRITI UNIVERSITY -->
+        <div id="sanskriti" class="chapter-section active">
+            <h2 class="section-title">Chapter 1: Sanskriti University (SU) - Mathura, UP</h2>
+            
+            <div class="metrics-bar">
+                <div class="metric-item"><strong>Est:</strong> 2016</div>
+                <div class="metric-item"><strong>Type:</strong> Private University</div>
+                <div class="metric-item"><strong>Approvals:</strong> UGC, AIU, NIRF</div>
+                <div class="metric-item"><strong>LSQ Node:</strong> SUE</div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Core Overview & Strict Guidelines</h3>
+                    <ul>
+                        <li><strong>Location:</strong> 28 K.M. Stone, Mathura-Delhi Highway, Chhata, Mathura, Uttar Pradesh, India.[cite: 1]</li>
+                        <li><strong>Target Sector Limit:</strong> Strictly for <strong>Private Sector Employees only</strong>. Government employees are completely ineligible for enrollment under this layout.[cite: 1]</li>
+                        <li><strong>Eligibility Criteria:</strong> Explicitly states <strong>45% for General Category</strong> and <strong>40% for OBC/SC/ST Category</strong> (Applicable for Diploma, B.Sc, B.Tech, BE).</li>
+                        <li><strong>Age Requirements:</strong> There is absolutely <strong>no upper age limit</strong> specified for candidate admission.[cite: 1]</li>
+                        <li><strong>Class Model:</strong> Online Live Classes paired with interactive Practical Workshops. Perfect for working professionals.[cite: 1]</li>
+                        <li><strong>Lab Ecosystem:</strong> Features 24/7 continuous access to virtual labs and cloud remote simulations.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card accent-card">
+                    <h3>Academic Programs & Branch Matrix</h3>
+                    <ul>
+                        <li><strong>B.Tech Branches (Lateral Entry - 3 Years):</strong><br>
+                            <div class="mt-10">
+                                <span class="badge badge-primary">Mechanical Engg</span>[cite: 1]
+                                <span class="badge badge-primary">Electronics & Comm</span>[cite: 1]
+                                <span class="badge badge-primary">Electrical Engg</span>[cite: 1]
+                                <span class="badge badge-primary">Computer Science</span>[cite: 1]
+                                <span class="badge badge-primary">Civil Engg</span>[cite: 1]
+                            </div>
+                        </li>
+                        <li class="mt-15"><strong>M.Tech Branches (2 Years):</strong><br>
+                            <div class="mt-10">
+                                <span class="badge badge-accent">Construction Engg</span>[cite: 1]
+                                <span class="badge badge-accent">Mechanical Engg</span>[cite: 1]
+                                <span class="badge badge-accent">Mech - Design</span>[cite: 1]
+                                <span class="badge badge-accent">Power System</span>[cite: 1]
+                                <span class="badge badge-accent">CSE</span>[cite: 1]
+                                <span class="badge badge-accent">Structural Engg</span>[cite: 1]
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Fee Structure Breakdown (Equal across B.Tech & M.Tech)</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course Level</th>
+                                <th>Registration Fee (One-time)</th>
+                                <th>Course Fee (Per Sem)</th>
+                                <th>Exam Fee (Per Sem)</th>
+                                <th>Total Payable (Per Sem)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>B.Tech (All Branches)</strong>[cite: 1]</td>
+                                <td>₹3,000[cite: 1]</td>
+                                <td>₹42,500[cite: 1]</td>
+                                <td>₹3,000[cite: 1]</td>
+                                <td><strong class="text-primary">₹48,500</strong>[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M.Tech (All Branches)</strong>[cite: 1]</td>
+                                <td>₹3,000[cite: 1]</td>
+                                <td>₹42,500[cite: 1]</td>
+                                <td>₹3,000[cite: 1]</td>
+                                <td><strong class="text-primary">₹48,500</strong>[cite: 1]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-24">
+                <div class="card">
+                    <h3>Scholarship Slab Structures</h3>
+                    <ul>
+                        <li><strong>Slab A (15%):</strong> Applied on the 3rd Semester Fee, resulting in an exact savings of <strong>₹6,375</strong>.[cite: 1]</li>
+                        <li><strong>Slab B (20%):</strong> Applied on the Annual Fee, resulting in an exact savings of <strong>₹17,000</strong>.[cite: 1]</li>
+                        <li><strong>Slab C (25%):</strong> Applied on the Total Course Fee, resulting in a massive savings of <strong>₹63,750</strong>.[cite: 1]</li>
+                        <li><strong>Financing Options:</strong> Semester-wise, Year-wise, or Full Total Course payment options are supported via official loan partners <strong>Fibe</strong> and <strong>Propelled</strong>.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Examination Pattern (40:60 System)</h3>
+                    <ul>
+                        <li><strong>Continuous Evaluation Components (Internal 60% Total):</strong>[cite: 1]
+                            <ul>
+                                <li>Attendance Track: <strong>10%</strong> weightage[cite: 1]</li>
+                                <li>Academic Assignments: <strong>10%</strong> weightage[cite: 1]</li>
+                                <li>Term 1 Examination (Online Proctored Mode): <strong>20%</strong> weightage[cite: 1]</li>
+                                <li>Term 2 Examination (Online Proctored Mode): <strong>20%</strong> weightage[cite: 1]</li>
+                            </ul>
+                        </li>
+                        <li><strong>End-Term Examination (External 40% Total):</strong> Must be completed strictly via <strong>OFFLINE Mode</strong> at the university campus. Requires a physical visit of 3 to 4 days per semester.[cite: 1]</li>
+                        <li><strong>Passing Bar:</strong> Students must score a minimum of <strong>40% marks</strong> in aggregate to successfully clear a subject.[cite: 1]</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="important-note mt-24">
+                <strong>MANDATORY ADMISSION DOCUMENT MATRIX FOR SU:</strong><br><br>
+                1. 10th Mark Sheet & Passing Certificate | 2. 12th Mark Sheet & Passing Certificate | 3. Diploma / Graduation / B.Voc Mark Sheets (All Semesters/Years Cumulative) & Final Degree | 4. Recent Passport Size Photo | 5. Aadhar Card (Clear Front and Back) | 6. Formal Student Signature | 7. Parent/Guardian Signature | 8. Official Experience Certificate or No Objection Certificate (NOC) on Present Employer's Letterhead | 9. Government Academic Bank of Credits ID (ABC ID) | 10. Official Migration Certificate.[cite: 1]
+            </div>
+
+            <div class="card accent-card mt-24">
+                <h3>Placement, Packages & Official Links</h3>
+                <ul>
+                    <li><strong>Highest Package:</strong> Up to ₹54 LPA.</li>
+                    <li><strong>Top Recruiters:</strong> L&T, TCS, Wipro, Infosys, Tech Mahindra, etc.</li>
+                    <li><strong>Official Portal:</strong> <a href="https://engineering.sanskriti.edu.in/mtech-for-working-professionals/" target="_blank" class="text-primary" style="text-decoration: none;">https://engineering.sanskriti.edu.in/mtech-for-working-professionals/</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CHAPTER 2: KALINGA UNIVERSITY -->
+        <div id="kalinga" class="chapter-section">
+            <h2 class="section-title">Chapter 2: Kalinga University (KU) - Raipur, Chhattisgarh</h2>
+            
+            <div class="metrics-bar">
+                <div class="metric-item"><strong>Est:</strong> 2013</div>
+                <div class="metric-item"><strong>Type:</strong> State Private Univ</div>
+                <div class="metric-item"><strong>Approvals:</strong> UGC (2F/12B), AICTE</div>
+                <div class="metric-item"><strong>Duration:</strong> 3 Yrs (Min) - 6 Yrs (Max)</div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Core Program Framework</h3>
+                    <p>Offers Bachelor of Technology (B.Tech - Lateral Entry) via flexible time shifts tailored exclusively for working professionals. Classes are systematically scheduled during weekends, evenings, or statutory holidays, tightly supported by a digital Learning Management System (LMS).[cite: 1]</p>
+                </div>
+                <div class="card accent-card">
+                    <h3>Strict Regional Enrolment Geofencing Mandate</h3>
+                    <p class="mb-10 text-white">Kalinga University strictly processes admissions and registration only for profiles belonging to the following targeted sectors & regions:</p>
+                    <ul class="mb-0">
+                        <li><strong>NCR Geofence:</strong> Delhi (All Districts), Haryana, Uttar Pradesh (NCR Districts), and Rajasthan (Alwar, Bharatpur).</li>
+                        <li><strong>Map Approved States:</strong> Chhattisgarh (Raipur), Madhya Pradesh, Maharashtra, Karnataka, Telangana, Andhra Pradesh, Odisha, and Jharkhand (Ranchi).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-3 mt-24">
+                <div class="card">
+                    <h3>Mechanical Engineering</h3>
+                    <ul>
+                        <li><strong>Syllabus Scope:</strong> Advanced manufacturing, industrial design engineering, thermodynamics, and production robotics.[cite: 1]</li>
+                        <li><strong>Target Roles:</strong> Design Engineer, Thermal Systems Specialist, Industrial R&D Engineer, Automobile Component Analyst.[cite: 1]</li>
+                        <li><strong>Core Tools:</strong> AutoCAD, SolidWorks, CATIA, Six Sigma, CFD.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Electrical Engineering</h3>
+                    <ul>
+                        <li><strong>Syllabus Scope:</strong> High-voltage power networks, electrical control systems, smart instrumentation, and power electronics.[cite: 1]</li>
+                        <li><strong>Target Roles:</strong> Power Plant Maintenance, Automation Design Consultant, Testing & Commissioning Engineer.[cite: 1]</li>
+                        <li><strong>Core Tools:</strong> MATLAB, ETAP simulation suites, AutoCAD Electrical, PLC/SCADA.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Civil Engineering</h3>
+                    <ul>
+                        <li><strong>Syllabus Scope:</strong> Concrete and steel structural design, complex construction site management, surveying, and advanced soil mechanics.[cite: 1]</li>
+                        <li><strong>Target Roles:</strong> Resident Site Operations Engineer, Cost and Quantity Surveyor, Highway Infrastructure Manager.[cite: 1]</li>
+                        <li><strong>Core Tools:</strong> STAAD.Pro, AutoCAD, MS Project, Civil 3D, Plaxis.[cite: 1]</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Strict Eligibility Criteria (AICTE Norms)</h3>
+                    <ol>
+                        <li><strong>Polytechnic Diploma:</strong> Must hold a valid engineering diploma with explicitly <strong>45% for General Category</strong> and <strong>40% for OBC/SC/ST Category</strong> (Applicable for Diploma, B.Sc, B.Tech, BE).</li>
+                        <li><strong>Degree Pathways:</strong> Open to graduates holding a B.Sc. or B.Voc degree from an approved university, provided they successfully passed <strong>Mathematics</strong> as a core subject in their 12th standard intermediate board.[cite: 1]</li>
+                        <li><strong>Professional Tenure:</strong> A absolute minimum of <strong>1 Year of professional work experience</strong> is legally required at the time of processing the application form.[cite: 1]</li>
+                    </ol>
+                </div>
+                <div class="card accent-card">
+                    <h3>Financial Structure & Scholarships</h3>
+                    <ul>
+                        <li><strong>Registration Amount (One-time):</strong> ₹1,400[cite: 1]</li>
+                        <li><strong>Course Fee (Per Semester):</strong> ₹50,000[cite: 1]</li>
+                        <li><strong>Examination Fee (Per Semester):</strong> ₹1,500[cite: 1]</li>
+                        <li><strong>Total Session Base Price:</strong> ₹52,900 for the first semester.[cite: 1]</li>
+                        <li><strong>Special Session Incentive:</strong> A baseline 10% discount is applied to the Course Fee for the entire academic session of 2026.[cite: 1]</li>
+                        <li><strong>Scholarship Discount Slabs:</strong>[cite: 1]
+                            <ul>
+                                <li>15% on 3rd Semester Fee: <strong>₹7,500</strong> discount.[cite: 1]</li>
+                                <li>20% on Annual Fee Account: <strong>₹20,000</strong> discount.[cite: 1]</li>
+                                <li>25% on Full Course Lifetime Fee: <strong>₹75,000</strong> discount.[cite: 1]</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="important-note mt-24">
+                <strong>KU MANDATORY VERIFICATION CHECKLIST & SPECIFIC FORMS:</strong><br><br>
+                All baseline documents (10th, 12th, Diploma marksheets, Aadhaar, Photos, signatures, current employer NOC/Experience, ABC ID, Migration) are strictly mandatory.[cite: 1]<br><br>
+                <strong>Critical Additions Unique to Kalinga University:</strong> Candidates must submit a formal <strong>Parent's Name Undertaking</strong>, a notarized <strong>GAP Certificate</strong> (if there is an unexplainable chronological gap in academic history), and an official <strong>Caste Certificate</strong> issued directly by a Sub-Divisional Magistrate (SDM) or Tehsildar if requesting any standard reservation concessions.[cite: 1]
+            </div>
+
+            <div class="card accent-card mt-24">
+                <h3>Placement, Packages & Official Links</h3>
+                <ul>
+                    <li><strong>Top Recruiters:</strong> Byjus, TCS, Cognizant, Wipro, IBM, etc.</li>
+                    <li><strong>Official Portal:</strong> <a href="https://kalingauniversity.ac.in/departments/faculty-of-technology(https://wpengineering.kalingauniversity.ac.in)" target="_blank" class="text-primary" style="text-decoration: none;">https://kalingauniversity.ac.in/departments/faculty-of-technology(https://wpengineering.kalingauniversity.ac.in)</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CHAPTER 3: LINGAYA'S VIDYAPEETH -->
+        <div id="lingayas" class="chapter-section">
+            <h2 class="section-title">Chapter 3: Lingaya's Vidyapeeth (LV) - Faridabad, Haryana</h2>
+            
+            <div class="metrics-bar">
+                <div class="metric-item"><strong>Est:</strong> 1998</div>
+                <div class="metric-item"><strong>Type:</strong> Deemed to Be University</div>
+                <div class="metric-item"><strong>Approvals:</strong> UGC, AICTE, AIU</div>
+                <div class="metric-item"><strong>LSQ Node:</strong> LV</div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card accent-card">
+                    <h3>The Ultimate Deemed University USPs</h3>
+                    <ul>
+                        <li><strong>Government Sector Eligibility:</strong> Lingaya's Vidyapeeth stands as the <strong>ONLY partner institution that legally accepts and permits the enrollment of Government Sector Employees</strong> alongside standard private sector professionals.[cite: 1]</li>
+                        <li><strong>Strict Eligibility Criteria:</strong> Explicitly states a flat <strong>50% requirement</strong> for all categories (Applicable for Diploma, B.Sc, B.Tech, BE).</li>
+                        <li><strong>The Strict 75 KM Radius Commandment:</strong> To fulfill standard statutory regular course parameters, the candidate <strong>MUST either reside or have their current active workplace situated within a 75 Kilometer radius zone</strong> from the physical campus located at Nachauli, Jasana Road, Old Faridabad, Haryana. Strict regional district cross-verifications are mandatory before creating an opportunity.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Comprehensive Academic Catalog</h3>
+                    <ul>
+                        <li><strong>B.Tech Engg Specializations (Flexible Shift):</strong><br>
+                            <div class="mt-10">
+                                <span class="badge badge-primary">Computer Science</span>[cite: 1]
+                                <span class="badge badge-primary">Mechanical Engg</span>[cite: 1]
+                                <span class="badge badge-primary">Electronics & Comm</span>[cite: 1]
+                                <span class="badge badge-primary">Civil Engg</span>[cite: 1]
+                                <span class="badge badge-primary">Mechanical Auto</span>[cite: 1]
+                            </div>
+                        </li>
+                        <li class="mt-15"><strong>M.Tech Engg Specializations (Flexible Shift):</strong><br>
+                            <div class="mt-10">
+                                <span class="badge badge-accent">Computer Science</span>[cite: 1]
+                                <span class="badge badge-accent">Mechanical Engg</span>[cite: 1]
+                                <span class="badge badge-accent">Electronics & Comm</span>[cite: 1]
+                                <span class="badge badge-accent">Civil Engg</span>[cite: 1]
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Standardized Flat Fee Mapping</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Academic Tier</th>
+                                <th>Registration Fee (Sem 1)</th>
+                                <th>Course Tuition Fee</th>
+                                <th>Exam Processing Fee</th>
+                                <th>Total Term Fee (Per Sem)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>B.Tech (All 5 Branches)</strong>[cite: 1]</td>
+                                <td>₹5,000[cite: 1]</td>
+                                <td>₹57,500[cite: 1]</td>
+                                <td>₹5,000[cite: 1]</td>
+                                <td><strong class="text-primary">₹67,500</strong>[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>M.Tech (All 4 Branches)</strong>[cite: 1]</td>
+                                <td>₹5,000[cite: 1]</td>
+                                <td>₹57,500[cite: 1]</td>
+                                <td>₹5,000[cite: 1]</td>
+                                <td><strong class="text-primary">₹67,500</strong>[cite: 1]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="grid-2 mb-0 mt-20">
+                    <div class="callout">
+                        <strong>B.Tech Scholarship Deductions:</strong><br>
+                        - 10% reduction on the standard Annual Fee: <strong>₹11,500</strong> total saved.[cite: 1]<br>
+                        - 15% reduction on the comprehensive Total Course Fee: <strong>₹51,750</strong> total saved.[cite: 1]
+                    </div>
+                    <div class="callout">
+                        <strong>M.Tech Scholarship Deductions:</strong><br>
+                        - 10% reduction on the standard Annual Fee: <strong>₹11,500</strong> total saved.[cite: 1]<br>
+                        - 15% reduction on the comprehensive Total Course Fee: <strong>₹34,500</strong> total saved.[cite: 1]
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-24">
+                <div class="card">
+                    <h3>Examination Blueprints (65:35 Split Model)</h3>
+                    <ul>
+                        <li><strong>Term Internal Score Allocations (35% Weightage):</strong>[cite: 1]
+                            <ul>
+                                <li>Continuous Internal Assignments & Labs: <strong>10%</strong>[cite: 1]</li>
+                                <li>Mid-Term Academic Assessment Proctored Sets: <strong>25%</strong>[cite: 1]</li>
+                            </ul>
+                        </li>
+                        <li><strong>Terminal Final Score Allocation (65% Weightage):</strong> Consists of a comprehensive, mandatory <strong>OFFLINE End-Semester Examination</strong> proctored physically at the campus site.[cite: 1]</li>
+                        <li><strong>Operational Norms:</strong> Classes are blended but exams are completely offline. Passing threshold sits at a flat <strong>40% minimum score</strong>. Final semester demands an extensive technical project executed under a designated industry mentor. Financing is managed via <strong>FIBE</strong> and <strong>Propelled</strong>.[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Required Enrollment Documents</h3>
+                    <ol>
+                        <li>10th Mark Sheet & Verification Certificate[cite: 1]</li>
+                        <li>12th Mark Sheet & Verification Certificate[cite: 1]</li>
+                        <li>Diploma / Graduation Cumulative Semester Mark Sheets & Degree File[cite: 1]</li>
+                        <li>Clear Passport Size Photograph[cite: 1]</li>
+                        <li>Aadhar Card Identity File[cite: 1]</li>
+                        <li>Physical Signature Scan of the Student[cite: 1]</li>
+                        <li>Physical Signature Scan of the Parent / Guardian[cite: 1]</li>
+                        <li><strong>Experience Certificate or NOC from Present Employer</strong>[cite: 1]</li>
+                        <li>Academic Bank of Credits ID (ABC ID)[cite: 1]</li>
+                        <li>Official Regional Migration Certificate[cite: 1]</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card accent-card mt-24">
+                <h3>Placement, Packages & Official Links</h3>
+                <ul>
+                    <li><strong>Top Recruiters:</strong> Mahindra, Escorts, TCS, L&T, IBM.</li>
+                    <li><strong>Official Portal:</strong> <a href="https://engineering.lingayasvidyapeeth.edu.in" target="_blank" class="text-primary" style="text-decoration: none;">https://engineering.lingayasvidyapeeth.edu.in</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CHAPTER 4: COLLEGE VIDYA PILLARS -->
+        <div id="collegevidya" class="chapter-section">
+            <h2 class="section-title">Chapter 4: College Vidya (CV) Core Value Propositions</h2>
+            
+            <div class="grid-2">
+                <div class="card accent-card">
+                    <h3>The 4 Core Pillars of Trust</h3>
+                    <ol>
+                        <li><strong>1. Unbiased Suggestions:</strong> College Vidya operates strictly as a transparent, centralized information portal and neutral diagnostic engine. It does not function as an agent or proxy for any university, ensuring the student's unique needs are prioritized.[cite: 1]</li>
+                        <li><strong>2. Absolute Scam Protection:</strong> The portal acts as a shield by redirecting students exclusively to verified, official university portals, eliminating third-party fraudulent admission networks and fake educational web setups.[cite: 1]</li>
+                        <li><strong>3. Direct Financial Pipeline:</strong> Students execute fee transactions directly into the official bank accounts of the chosen university. College Vidya charges a flat <strong>₹0 service fee</strong>—no hidden margins or processing fees are ever collected.[cite: 1]</li>
+                        <li><strong>4. The Double Counsellor Support Network:</strong> Every enrolled learner receives two dedicated points of contact: <strong>1 University-side Administrative Coordinator</strong> and <strong>1 Dedicated College Vidya Student Success Buddy</strong>. Accessible anytime via the official toll-free helpline: <strong>1800 420 5757</strong>.[cite: 1]</li>
+                    </ol>
+                </div>
+                <div class="card">
+                    <h3>Lifetime Student Support Benefits</h3>
+                    <ul>
+                        <li><strong>The CV Community Matrix:</strong> Gives students lifetime access to India's largest localized peer-to-peer alumni network, highlighting active job openings, domain referrals, and direct corporate interview loops.[cite: 1]</li>
+                        <li><strong>The CV Buddy System:</strong> A dedicated educational manager remains mapped to the learner throughout their educational lifecycle to troubleshoot operational issues.[cite: 1]</li>
+                        <li><strong>CV Base Camp:</strong> Free, ongoing access to live professional skill webinars, executive masterclasses, and interactive resume workshops led by active corporate recruiters.[cite: 1]</li>
+                        <li><strong>Verified Peer Groups:</strong> Private Telegram groups organized by specialization to foster collaborative learning and networking.[cite: 1]</li>
+                        <li><strong>Placement Assistance:</strong> Active partnership networks match resume profiles with companies seeking experienced technical specialists.[cite: 1]</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Operational Division of Student Support Tasks</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Academic Support Arena (University Level)</th>
+                                    <th>Non-Academic Support Arena (CV Level)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Official University Academic Calendar forecasting and distribution.[cite: 1]</td>
+                                    <td>Step-by-step guidance for direct online fee transactions to the university.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td>Official batch commencement timings and classroom links.[cite: 1]</td>
+                                    <td>Coordinating institutional batch promotions and tracking milestones.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td>Assignment topic distribution and evaluation deadlines.[cite: 1]</td>
+                                    <td>Processing authorized branch or engineering specialization change requests.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td>LMS technical support and official digital e-book access keys.[cite: 1]</td>
+                                    <td>Retrieving, consolidating, and sharing term-end semester results.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td>Conducting final evaluation and awarding structural grades.[cite: 1]</td>
+                                    <td>Sourcing low-interest EMI student financing and university loan approvals.[cite: 1]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Core Educational Concepts Matrix</h3>
+                    <ul>
+                        <li><strong>Formal Education:</strong> Structured, chronologically graded, institutional learning delivered inside approved schools and universities.[cite: 1]</li>
+                        <li><strong>Non-Formal Education:</strong> Systematic educational activities organized outside the established formal framework (e.g., specialized adult literacy or community workshops).[cite: 1]</li>
+                        <li><strong>Informal Education:</strong> Continuous, lifelong learning compiled naturally from daily experiences, field exposure, and individual study (e.g., library learning).[cite: 1]</li>
+                    </ul>
+                    <div class="important-note mt-20">
+                        <strong>B.Tech/M.Tech Regulatory Modes:</strong><br><br>
+                        - <strong>Regular Mode (Campus/Flexible Shift):</strong> Structurally <strong>VALID</strong> and legally recognized for corporate/government roles.[cite: 1]<br>
+                        - <strong>ODL (Open & Distance Learning):</strong> Strictly <strong>INVALID</strong> for engineering degrees by Supreme Court directive.[cite: 1]<br>
+                        - <strong>OL (Online Learning):</strong> Completely <strong>INVALID</strong> for core B.Tech and M.Tech degrees.[cite: 1]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAPTER 5: AICTE HISTORICAL JOURNEY -->
+        <div id="aicte" class="chapter-section">
+            <h2 class="section-title">Chapter 5: Detailed AICTE History & Regulatory Framework</h2>
+            
+            <div class="card mb-24" style="border: 2px solid var(--danger); box-shadow: 0 0 20px var(--danger-bg); background: var(--danger-bg);">
+                <h3 class="text-danger"><span style="margin-right: 10px;">🚨</span>Live Trust & APH Proofs (For Student Objections)</h3>
+                <p class="mb-15 text-white">Quote these exact references directly to students during a live search to instantly resolve validity objections:</p>
+                <ul class="mb-0">
+                    <li><strong>The "Working Professional" Provision:</strong> Go to <strong>Page Number 5</strong> (Salient Features). Show Point 3 regarding the provision for employed professionals.</li>
+                    <li><strong>The "Regular Course" Definition:</strong> Go to <strong>Page 14</strong> (Printed Page 'x'), <strong>Point Number 48</strong>. Explains that flexible/part-time shifts are officially "Regular".</li>
+                    <li><strong>The Ultimate Proof:</strong> Go to <strong>Page 69, Clause 6.5</strong>. Clearly states the program is treated as regular mode and NOT as an evening/part-time program.</li>
+                </ul>
+            </div>
+
+            <div class="card mb-24">
+                <h3>Core Statutory Definition Glossary</h3>
+                <div class="grid-2 mb-0">
+                    <div class="callout">
+                        <strong>AICTE:</strong> All India Council for Technical Education, originally established in Nov 1945 as an advisory body, granted full statutory powers via Parliament Act 52 of 1987.[cite: 1]
+                    </div>
+                    <div class="callout">
+                        <strong>UGC:</strong> University Grants Commission, enacted by Parliament in 1956 to establish and maintain standards across higher education institutions in India.[cite: 1]
+                    </div>
+                    <div class="callout">
+                        <strong>APH:</strong> Approval Process Handbook, the legally binding annual policy volume issued by the AICTE that defines rules and infrastructure mandates for technical courses.[cite: 1]
+                    </div>
+                    <div class="callout">
+                        <strong>AIU:</strong> Association of Indian Universities, the official evaluating body that determines the structural equivalence of courses across Indian and international boards.[cite: 1]
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Chronological Evolution Timeline of Working Professional Degrees</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timeline Stage</th>
+                                <th>Core Regulatory Action & Legal Directives</th>
+                                <th>Impact on Working Professional Programs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Year 2009</strong></td>
+                                <td>The Ministry of Human Resource Development (MHRD) issued an absolute directive banning B.Tech and M.Tech programs via distance mode. They ruled that engineering requires rigorous, hands-on physical validation.[cite: 1]</td>
+                                <td>Completely shut down all ODL/Distance engineering degrees across India.[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Year 2013</strong></td>
+                                <td>AICTE updated the official APH to introduce the "Part-Time" evening shift program framework. This allowed institutions to host evening classes (5:30 PM to 9:30 PM) for professionals with 2+ years of experience.[cite: 1]</td>
+                                <td>Created the structural foundation for modern flexible shift programs.[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Year 2019</strong></td>
+                                <td>Lingaya's Vidyapeeth successfully cleared rigorous institutional inspections to secure an official AICTE designation to run specialized Evening Shift programs.[cite: 1]</td>
+                                <td>Validated the operational model for deemed-to-be universities.[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>August 2020</strong></td>
+                                <td>AICTE published a landmark public clarification notice ruling that First Shift, Second Shift, Evening Shift, Weekend Shift, and Part-Time tracks are collectively classified as **"Regular Mode"**.[cite: 1]</td>
+                                <td>Eliminated the legal distinction between day degrees and flexible professional schedules.[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2021 to 2023</strong></td>
+                                <td>AICTE integrated this framework into Clause 7.10 of the APH for 2021-22 and 2022-23. The 2023-24 edition expanded this with specific lateral entry tracks for diploma-holding working professionals.[cite: 1]</td>
+                                <td>Codified the legal equality of flexible shifts into the central regulatory handbook.[cite: 1]</td>
+                            </tr>
+                            <tr>
+                                <td><strong>2024 to 2027</strong></td>
+                                <td>The current dynamic APH blueprint explicitly supports technical upgrades for employed diploma/ITI holders via flexible timings, keeping their status as **Regular Mode**. It also introduced 3-year extended approvals for high-performing institutes.[cite: 1]</td>
+                                <td>Ensures engineering degrees earned via flexible shifts are legally protected and recognized for both corporate promotions and public sector recruitment.[cite: 1]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAPTER 6: NCR REGIONAL DISTRICTS -->
+        <div id="regions" class="chapter-section">
+            <h2 class="section-title">Chapter 6: National Capital Region (NCR) & Regional Geofencing Matrix</h2>
+            
+            <div class="important-note mb-24">
+                <strong>CRITICAL VALIDATION MANDATE:</strong> This data set is the primary auditing tool used to verify the <strong>75 KM geographic radius rule for Lingaya's Vidyapeeth</strong>. If a lead does not reside or work within these explicitly defined zones, they fail the baseline compliance check for LV.[cite: 1]
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>1. Delhi Segment</h3>
+                    <div class="callout mb-20">
+                        <strong>All Administrative Districts are Included:</strong><br>Central Delhi, New Delhi, North Delhi, South Delhi, East Delhi, West Delhi, North East Delhi, North West Delhi, South East Delhi, South West Delhi, and Shahdara.[cite: 1]
+                    </div>
+                    <h3>2. Rajasthan Segment</h3>
+                    <ul>
+                        <li><strong>Alwar District</strong>[cite: 1]</li>
+                        <li><strong>Bharatpur District</strong>[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>3. Haryana Segment Districts</h3>
+                    <div class="grid-2 mb-0" style="gap: 10px;">
+                        <div>
+                            <ul>
+                                <li>Faridabad[cite: 1]</li>
+                                <li>Gurugram (Gurgaon)[cite: 1]</li>
+                                <li>Nuh (Mewat)[cite: 1]</li>
+                                <li>Palwal[cite: 1]</li>
+                                <li>Panipat[cite: 1]</li>
+                                <li>Rewari[cite: 1]</li>
+                                <li>Sonipat[cite: 1]</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <ul>
+                                <li>Rohtak[cite: 1]</li>
+                                <li>Karnal[cite: 1]</li>
+                                <li>Mahendragarh[cite: 1]</li>
+                                <li>Jhajjar[cite: 1]</li>
+                                <li>Bhiwani[cite: 1]</li>
+                                <li>Jind[cite: 1]</li>
+                                <li>Charkhi Dadri[cite: 1]</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>4. Uttar Pradesh Segment Districts</h3>
+                <div class="grid-3 mb-0">
+                    <div>
+                        <ul>
+                            <li><strong>Ghaziabad</strong>[cite: 1]</li>
+                            <li><strong>Gautam Buddha Nagar</strong> (Noida / Greater Noida)[cite: 1]</li>
+                            <li><strong>Meerut</strong>[cite: 1]</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul>
+                            <li><strong>Hapur</strong>[cite: 1]</li>
+                            <li><strong>Bulandshahr</strong>[cite: 1]</li>
+                            <li><strong>Baghpat</strong>[cite: 1]</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <ul>
+                            <li><strong>Muzaffarnagar</strong>[cite: 1]</li>
+                            <li><strong>Shamli</strong>[cite: 1]</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAPTER 7: CONVERSION FRAMEWORK -->
+        <div id="conversion" class="chapter-section">
+            <h2 class="section-title">Chapter 7: Professional Counsellor Conversion Framework</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Phase 1: The Initial 60-Second Call Opening</h3>
+                    <p class="mb-15">Establish immediate professionalism and build clean repo with the student:[cite: 1]</p>
+                    <ol>
+                        <li><strong>1. Professional Greeting:</strong> "Good Morning / Good Afternoon, am I speaking with [Student Name]?"[cite: 1]</li>
+                        <li><strong>2. Identify Yourself & Brand:</strong> "This is [Your Name], calling you directly from College Vidya."[cite: 1]</li>
+                        <li><strong>3. State the Purpose:</strong> "I noticed your recent portal enquiry regarding our professional B.Tech / M.Tech programs..."[cite: 1]</li>
+                        <li><strong>4. Secure Permission:</strong> "Is this a convenient time for us to speak for a few minutes?"[cite: 1]</li>
+                        <li><strong>5. Check Brand Awareness:</strong> "Are you familiar with how the College Vidya portal helps working professionals compare options?"[cite: 1]</li>
+                        <li><strong>6. Confirm Core Interest:</strong> "Before we dive in, let me confirm—you are looking to explore options in [Specialization], correct?"[cite: 1]</li>
+                    </ol>
+                </div>
+                <div class="card accent-card">
+                    <h3>Phase 2: Discovery & The 8 Golden Lead Questions</h3>
+                    <p class="mb-15">Extract the complete data set to fully populate the LSQ database:[cite: 1]</p>
+                    <ol>
+                        <li><strong>1. Employment Category:</strong> Are you working in the Private Sector or the Government Sector?[cite: 1]</li>
+                        <li><strong>2. Time Availability:</strong> How many hours per week can you allocate to classes and remote LMS study?[cite: 1]</li>
+                        <li><strong>3. Financial Budget:</strong> What is your targeted budget or comfortable investment range per semester?[cite: 1]</li>
+                        <li><strong>4. Financing Preference:</strong> Will you require zero-cost EMI options or complete student loan support?[cite: 1]</li>
+                        <li><strong>5. Salary Bracket:</strong> What is your current active monthly salary or take-home range?[cite: 1]</li>
+                        <li><strong>6. Academic Background:</strong> What is your highest qualification (e.g., Diploma, B.Sc)?[cite: 1]</li>
+                        <li><strong>7. Performance History:</strong> What was the exact percentage you scored in that last qualification?[cite: 1]</li>
+                        <li><strong>8. Core Motivation:</strong> Is your primary goal a corporate promotion, an immediate salary hike, or a career switch?[cite: 1]</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Phase 3: The Value Pitching Architecture</h3>
+                <p>Follow the logical value sequence. **Never lead with price**—fee structure must always be discussed last:[cite: 1]</p>
+                <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 12px;">
+                    <div class="callout"><strong>Step 1: Institutional Credibility & Legality</strong> — Open with the university's location, historic legacy, and structural approvals (UGC, AICTE Regular Mode, AIU).[cite: 1]</div>
+                    <div class="callout"><strong>Step 2: Practical Learning Delivery</strong> — Emphasize flexible evening/weekend shifts, online live classes, interactive LMS, and 24/7 access to cloud virtual labs.[cite: 1]</div>
+                    <div class="callout"><strong>Step 3: Industry Outcomes & Value</strong> — Map the specific curriculum to their daily job duties. Discuss targeted professional titles and real-world utility.[cite: 1]</div>
+                    <div class="callout" style="border-left: 3px solid var(--primary);"><strong>Step 4: Institutional Fees & Scholarships (The Close)</strong> — Introduce the total semester fee breakdown, scholarship slabs, and zero-cost EMI options only after value is fully established.[cite: 1]</div>
+                </div>
+            </div>
+
+            <div class="grid-2 mt-24">
+                <div class="card">
+                    <h3>Advanced Closing Techniques</h3>
+                    <ul>
+                        <li><strong>The Assumptive Close:</strong> <em>"Great, let's go ahead and configure your portal profile to secure your seat for this semester's batch."</em>[cite: 1]</li>
+                        <li><strong>The Urgency Close:</strong> <em>"The current approved working professional cohort is filling up fast, and the registration window closes shortly."</em>[cite: 1]</li>
+                        <li><strong>The Alternative Choice Close:</strong> <em>"Based on your budget and profile, would you prefer to initiate registration with Sanskriti University or Kalinga University?"</em>[cite: 1]</li>
+                        <li><strong>The Sharp Angle Close:</strong> <em>"If I can secure immediate approval for the 25% scholarship slab today, are you ready to submit documents and complete registration right now?"</em>[cite: 1]</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Operational Performance Targets (KPIs)</h3>
+                    <div class="callout mb-10">
+                        <strong>Daily Call Volume Target:</strong> Minimum <strong>200 outbound calls</strong> per day.[cite: 1]
+                    </div>
+                    <div class="callout mb-10">
+                        <strong>Daily Talk Time Target:</strong> Minimum <strong>120 minutes</strong> active talk time per day.[cite: 1]
+                    </div>
+                    <div class="callout">
+                        <strong>CRM Pipeline Hygiene:</strong> Share brochures instantly via WhatsApp. Collect/verify Name, Phone, Email, and DOB on every call.[cite: 1]
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAPTER 8: COUNSELLING ROLEPLAY SCRIPTS (ACCORDIONS ADDED) -->
+        <div id="scripts" class="chapter-section">
+            <h2 class="section-title">Chapter 8: Real-World Counselling Roleplay Scripts</h2>
+            
+            <details class="accordion" open>
+                <summary>Script 1: Complete Discovery Flow (Civil Site Engineer)</summary>
+                <div class="accordion-content">
+                    <div class="dialogue-container">
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Good morning, am I speaking with Madhu?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> Yes, this is Madhu.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Hi Madhu, this is Ekta from College Vidya. I noticed your enquiry about the B.Tech program—just wanted to check if you're still exploring that option?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> Yes, I am.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Great! Before we go further, may I ask—are you more comfortable speaking in Hindi or English?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I'm fine with both.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Perfect! I’ll continue in English for now. As I mentioned, I’m an education counsellor at College Vidya. We're an unbiased and trusted platform that helps students compare options. Which specialization are you interested in?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I’m looking for Civil Engineering.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Great choice. And what’s your most recent qualification?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I completed a Diploma in Civil Engineering with 78%.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Nice score! Are you currently working in the same field?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> Yes, I’m working as a Site Engineer.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> That’s impressive. How long have you been working, and where?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I’ve been working for 2.5 years now at L&T.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> L&T—great company! And where are you based currently?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I’m in Ghaziabad.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Got it. Could you share your approximate budget per semester?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I can manage around ₹40,000 to ₹50,000 per semester.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Perfect. Since you are working at L&T, what is your primary goal with this degree? Is it an internal promotion, a salary hike, or a change in role?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> I want to move up to a Project Manager role. L&T requires a proper B.Tech degree for those promotions.[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Understood completely. A B.Tech for working professionals in Regular Mode is exactly what you need. It gives flexible timings so your job isn't affected, and carries full AICTE approval. Let's look at Sanskriti University. It's UGC and AIU approved, in Mathura. The total fee is ₹48,500 per semester, fitting your budget. Exams are offline requiring just 3-4 days per semester. Sounds like an ideal fit, doesn't it?[cite: 1]</div>
+                        <div class="line student"><span class="speaker">USR_Student (Madhu)</span> Yes, it does. But is it valid for structural engineering corporate promotions?[cite: 1]</div>
+                        <div class="line counsellor"><span class="speaker">SYS_Counsellor (Ekta)</span> Absolutely. Because it is delivered under AICTE's approved Regular Mode flexible timing guidelines, it is 100% legal and structurally identical to a standard daytime engineering degree.[cite: 1]</div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="accordion">
+                <summary>Script 2: Advanced Objection Handling Protocols</summary>
+                <div class="accordion-content">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Objection</th>
+                                    <th>Strict Operational Protocol & Script</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>"Is this distance learning? Will my employer reject it?"</strong></td>
+                                    <td><strong>Protocol:</strong> Explain the "Regular Mode Flexible Shift" framework.<br>
+                                    <span style="color:var(--text-main); font-style:italic;">"Sir, by directive of the Supreme Court, technical engineering can NEVER be completed via distance mode. This is strictly a **Regular Mode Degree** with flexible shift timings. It is fully valid for corporate promotions."[cite: 1]</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>"Another consultant is offering a much lower fee."</strong></td>
+                                    <td><strong>Protocol:</strong> Pivot to scam protection and transparency.<br>
+                                    <span style="color:var(--text-main); font-style:italic;">"I understand, sir. However, with College Vidya, you make fee payments **directly into the official university bank account**. Third-party agents often demand hidden commissions. Your money is 100% secure with our ₹0 service fee policy."[cite: 1]</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Caller Becomes Abusive</strong></td>
+                                    <td><strong>Protocol:</strong> Set boundaries and offer a calm exit.<br>
+                                    <span class="text-danger" style="font-style:italic;">"Sir, I expect our conversation to remain mutually respectful. I am going to disconnect this call for now, and I will get back in touch once you are comfortable to continue professionally."[cite: 1]</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Language Barrier</strong></td>
+                                    <td><strong>Protocol:</strong> Politely trigger the transfer protocol.<br>
+                                    <span class="text-primary" style="font-style:italic;">"To ensure you receive the most accurate info, please allow me to transfer your line to my senior colleague who will assist you in your preferred language."[cite: 1]</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <!-- CHAPTER 9: QA AUDIT PARAMETERS (ACCORDIONS ADDED) -->
+        <div id="qaaudit" class="chapter-section">
+            <h2 class="section-title">Chapter 9: QA Audit Score Sheet Framework (100 Points)</h2>
+            
+            <div class="card mb-24">
+                <h3>Operational Compliance Summary</h3>
+                <p>Every logged call is rigorously evaluated by QA. Dropping points on mandatory elements like recording disclaimers impacts the scorecard.[cite: 1]</p>
+            </div>
+
+            <details class="accordion" open>
+                <summary>Phase 1 & 2: Opening and Student Profiling (28 Points)</summary>
+                <div class="accordion-content">
+                    <div class="grid-2 mb-0">
+                        <div>
+                            <h4 class="text-primary mb-10">1. Opening Phase (13 Points)</h4>
+                            <ul>
+                                <li><strong>Standard Greeting:</strong> Polite, time-appropriate (2 Points).[cite: 1]</li>
+                                <li><strong>Lead Validation:</strong> Confirm name and purpose (2 Points).[cite: 1]</li>
+                                <li><strong>Language Optimization:</strong> Confirm preferred language (2 Points).[cite: 1]</li>
+                                <li><strong>Brand Introduction:</strong> Comprehensive CV brand intro (5 Points).[cite: 1]</li>
+                                <li><strong>Legal Compliance:</strong> Call recording disclaimer (2 Points).[cite: 1]</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-primary mb-10">2. Student Profiling Phase (15 Points)</h4>
+                            <ul>
+                                <li><strong>V-Card Mastery:</strong> The 8 Golden Lead Questions (5 Points).[cite: 1]</li>
+                                <li><strong>Academic Intent:</strong> Confirm exact specialization (2 Points).[cite: 1]</li>
+                                <li><strong>Geographic Check:</strong> Verify city/state (1 Point).[cite: 1]</li>
+                                <li><strong>Prior Academic Track:</strong> Verify exact percentage (1 Point).[cite: 1]</li>
+                                <li><strong>Professional Mapping:</strong> Confirm company, sector, tenure (3 Points).[cite: 1]</li>
+                                <li><strong>Root Motivation:</strong> Uncover reason for course (3 Points).[cite: 1]</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="accordion">
+                <summary>Phase 3: Suggesting University Phase (40 Points)</summary>
+                <div class="accordion-content">
+                    <div class="table-responsive mb-0">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Target Area</th>
+                                    <th>Assigned Weight</th>
+                                    <th>Strict Expectation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Top 3 Listed Referral</strong></td>
+                                    <td><strong>7.5 Points</strong></td>
+                                    <td>Guide student to review the top 3 listed universities on the compare tab.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Accurate University Fit</strong></td>
+                                    <td><strong>7.5 Points</strong></td>
+                                    <td>Suggesting an institution that aligns (e.g., Govt employee to Lingaya's).[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Highlighting Outcomes</strong></td>
+                                    <td><strong>10.0 Points</strong></td>
+                                    <td>Explaining core features, approvals, and career outcomes.[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Elaborating USPs</strong></td>
+                                    <td><strong>10.0 Points</strong></td>
+                                    <td>Detailing distinct differentiators (SU's 24/7 labs or LV's 75 KM rule).[cite: 1]</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Portal Feature Demo</strong></td>
+                                    <td><strong>5.0 Points</strong></td>
+                                    <td>Informing about at least 3 distinct College Vidya features.[cite: 1]</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+
+            <details class="accordion">
+                <summary>Phase 4, 5 & 6: Closing, Flow & Soft Skills (32 Points)</summary>
+                <div class="accordion-content">
+                    <div class="grid-3 mb-0">
+                        <div>
+                            <h4 class="text-primary mb-10">4. Call Closing (5 Pts)</h4>
+                            <ul>
+                                <li><strong>Follow-up Lock:</strong> Time-specific appointment (3 Pts).[cite: 1]</li>
+                                <li><strong>Script Adherence:</strong> Formal closing script (2 Pts).[cite: 1]</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-primary mb-10">5. Flow & Etiquette (20 Pts)</h4>
+                            <ul>
+                                <li><strong>Urgency Creation:</strong> Build clear urgency (5 Pts).[cite: 1]</li>
+                                <li><strong>Objection Resolution:</strong> Clean handling (5 Pts).[cite: 1]</li>
+                                <li><strong class="text-danger">Zero Forced Sales:</strong> Zero tolerance for incorrect info (Drop to 0 if breached).[cite: 1]</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-primary mb-10">6. Soft Skills Matrix (12 Pts)</h4>
+                            <ul>
+                                <li><strong>Tone/Patience:</strong> Polite, no interruptions (4 Pts).[cite: 1]</li>
+                                <li><strong>Listening/Language:</strong> Active paraphrasing, no slang (4 Pts).[cite: 1]</li>
+                                <li><strong>Protocols:</strong> Strict hold/transfer scripts (4 Pts).[cite: 1]</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+    </div>
+
+    <!-- FLOATING BACK TO TOP BUTTON -->
+    <button id="backToTop" title="Go to top">↑</button>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        // BACK TO TOP LOGIC
+        window.onscroll = function() {
+            let btn = document.getElementById("backToTop");
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                btn.style.display = "block";
+            } else {
+                btn.style.display = "none";
+            }
+        };
+
+        document.getElementById("backToTop").addEventListener('click', function() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        });
+
+        // THEME TOGGLE LOGIC
+        function toggleTheme() {
+            let body = document.body;
+            let currentTheme = body.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme'); // Falls back to default light CSS vars
+            } else {
+                body.setAttribute('data-theme', 'dark');
+            }
+        }
+
+        // CHAPTER NAVIGATION LOGIC
+        function showChapter(chapterId) {
+            const chapters = document.querySelectorAll('.chapter-section');
+            chapters.forEach(chap => chap.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            const targetChapter = document.getElementById(chapterId);
+            if(targetChapter) targetChapter.classList.add('active');
+
+            const event = window.event;
+            if(event && event.currentTarget && event.currentTarget.classList.contains('nav-btn')) {
+                event.currentTarget.classList.add('active');
+            } else {
+                const navButtons = document.querySelectorAll('.nav-btn');
+                navButtons.forEach(btn => {
+                    if(btn.getAttribute('onclick').includes(chapterId)) btn.classList.add('active');
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ADVANCED EMI & FEE CALCULATOR LOGIC
+        function autoFillFees() {
+            const univ = document.getElementById('c_univ').value;
+            let reg = 0, course = 0, exam = 0;
+
+            if(univ === 'su') { reg = 3000; course = 42500; exam = 3000; }
+            else if(univ === 'ku') { reg = 1400; course = 50000; exam = 1500; }
+            else if(univ === 'lv') { reg = 5000; course = 57500; exam = 5000; }
+
+            document.getElementById('c_reg').value = reg;
+            document.getElementById('c_course').value = course;
+            document.getElementById('c_exam').value = exam;
+        }
+
+        function calculateFee() {
+            // Get Values
+            const regFee = parseFloat(document.getElementById('c_reg').value) || 0;
+            const courseFee = parseFloat(document.getElementById('c_course').value) || 0;
+            const examFee = parseFloat(document.getElementById('c_exam').value) || 0;
+            const totalSems = parseFloat(document.getElementById('c_sems').value) || 1;
+            const scholPercent = parseFloat(document.getElementById('c_schol_percent').value) || 0;
+            const scholScope = document.getElementById('c_schol_scope').value;
+            const downpayment = parseFloat(document.getElementById('c_downpayment').value) || 0;
+            const tenure = parseFloat(document.getElementById('c_tenure').value) || 1;
+
+            // 1. Calculate Gross Amounts
+            const totalCourseBase = courseFee * totalSems;
+            const totalExamBase = examFee * totalSems;
+            
+            // Note: Registration fee is charged once, total courses & exam fees multiplied by semesters chosen
+            const grossTotal = regFee + totalCourseBase + totalExamBase;
+
+            // 2. Calculate Scholarship (STRICTLY on Course Fee only)
+            let baseForScholarship = 0;
+            if(scholScope === 'total') { baseForScholarship = totalCourseBase; }
+            else if(scholScope === 'annual') { baseForScholarship = courseFee * 2; }
+            else if(scholScope === 'single') { baseForScholarship = courseFee * 1; }
+
+            // Ensure scholarship base doesn't exceed total course base selected
+            if(baseForScholarship > totalCourseBase) baseForScholarship = totalCourseBase;
+
+            const totalDiscount = baseForScholarship * (scholPercent / 100);
+
+            // 3. Calculate Net & Loan Variables
+            const netPayable = grossTotal - totalDiscount;
+            let loanAmount = netPayable - downpayment;
+            if(loanAmount < 0) loanAmount = 0; // Prevent negative loans
+
+            const monthlyEmi = loanAmount / tenure;
+
+            // 4. Update UI
+            document.getElementById('res_gross').innerText = "₹" + grossTotal.toLocaleString('en-IN');
+            document.getElementById('res_saved').innerText = "₹" + Math.round(totalDiscount).toLocaleString('en-IN');
+            document.getElementById('res_net').innerText = "₹" + Math.round(netPayable).toLocaleString('en-IN');
+            document.getElementById('res_loan').innerText = "₹" + Math.round(loanAmount).toLocaleString('en-IN');
+            document.getElementById('res_emi').innerText = "₹" + Math.round(monthlyEmi).toLocaleString('en-IN') + " / mo";
+            
+            document.getElementById('calc-result').style.display = "flex";
+        }
+
+        // MATCHER RESET
+        function resetMatcher() {
+            document.getElementById('tool-result').style.display = 'none';
+        }
+
+        // DYNAMIC MATCHER TOOL LOGIC
+        function runMatcher() {
+            const sector = document.getElementById('t_sector').value;
+            const location = document.getElementById('t_location').value;
+            const qual = document.getElementById('t_qual').value;
+            const budget = document.getElementById('t_budget').value;
+            const percent = document.getElementById('t_percentage').value;
+            const category = document.getElementById('t_category').value;
+
+            const resDiv = document.getElementById('tool-result');
+            const resTitle = document.getElementById('res_title');
+            const resReasons = document.getElementById('res_reasons');
+            const resAction = document.getElementById('res_action');
+
+            resDiv.style.display = 'block';
+            resReasons.innerHTML = '';
+            resAction.innerHTML = '';
+
+            let recommendation = "";
+            let matchColor = "";
+            let targetChapterId = "";
+            let reasons = [];
+
+            // Lists of eligible target zones for Kalinga & Lingaya's
+            const ncrRegions = ['delhi_ncr', 'haryana_ncr', 'up_ncr', 'rajasthan_ncr'];
+            const kalingaApprovedStates = [
+                'delhi_ncr', 'haryana_ncr', 'up_ncr', 'rajasthan_ncr',
+                'chhattisgarh', 'madhya_pradesh', 'maharashtra', 'karnataka', 
+                'telangana', 'andhra_pradesh', 'odisha', 'jharkhand'
+            ];
+
+            // 1. Core Academic Pre-Validation Rules
+            if (qual === 'bsc_nomath') {
+                recommendation = "NO ELIGIBLE MATCH";
+                matchColor = "var(--danger)";
+                reasons.push("<strong class='text-danger'>AICTE ELIGIBILITY VIOLATION:</strong> Central rules dictate that B.Sc/B.Voc lateral entry applicants must have cleared Mathematics as a core subject in their intermediate 12th board. Candidate is completely ineligible across all technical partner programs.");
+            } else if (percent === 'below_40') {
+                recommendation = "NO ELIGIBLE MATCH";
+                matchColor = "var(--danger)";
+                reasons.push("<strong class='text-danger'>PERCENTAGE VIOLATION:</strong> Minimum 40% is strictly required across all universities (even for reserved categories). Candidate is ineligible.");
+            } else if (percent === '40_44' && category === 'general') {
+                recommendation = "NO ELIGIBLE MATCH";
+                matchColor = "var(--danger)";
+                reasons.push("<strong class='text-danger'>PERCENTAGE VIOLATION:</strong> General Category explicitly requires a minimum of 45%. Candidate is ineligible.");
+            } else if (sector === 'govt') {
+                // 2. Core Rule for Government Sector
+                if (percent !== '50_plus') {
+                    recommendation = "NO ELIGIBLE MATCH";
+                    matchColor = "var(--danger)";
+                    reasons.push("<strong class='text-danger'>LINGAYA'S PERCENTAGE VIOLATION:</strong> Only Lingaya's accepts Govt employees, but it explicitly demands a flat 50% minimum requirement for all categories. Candidate has <50% and is thus ineligible.");
+                } else {
+                    recommendation = "LINGAYA'S VIDYAPEETH [LV]";
+                    matchColor = "var(--success)"; 
+                    targetChapterId = "lingayas";
+                    reasons.push("<strong class='text-white'>Sector Match:</strong> Only Lingaya's Vidyapeeth legally permits the enrollment of Government Sector Employees.");
+                    reasons.push("<strong class='text-white'>Academic Match:</strong> Flat 50% requirement formally satisfied.");
+                    
+                    // Lingaya's strict 75 KM Radius Validation
+                    if (!ncrRegions.includes(location)) {
+                        reasons.push("<span class='text-danger'><strong>GEOGRAPHIC BLOCK:</strong> Lingaya's enforces a strict 75 KM radius policy from Faridabad. Profiles outside the core NCR bounds are strictly ineligible.</span>");
+                        recommendation = "NO ELIGIBLE MATCH";
+                        matchColor = "var(--danger)";
+                        targetChapterId = "";
+                    } else {
+                        reasons.push("Geographic Validation Passed: Region falls cleanly inside core NCR boundaries (75 KM Compliance checked).");
+                    }
+                }
+            } else {
+                // 3. Private Sector Routing Architecture
+                const isKalingaEligible = kalingaApprovedStates.includes(location);
+                let lingayasEligible = (percent === '50_plus');
+
+                if (budget === 'low') {
+                    recommendation = "SANSKRITI UNIVERSITY [SUE]";
+                    matchColor = "var(--primary)";
+                    targetChapterId = "sanskriti";
+                    reasons.push("<strong class='text-white'>Financial Match:</strong> Sanskriti's fee structure sits at ₹48,500/semester, comfortably lining up with a budget-conscious profile.");
+                    reasons.push("Accepts Private Sector personnel with zero structural regional geofence penalties.");
+                    reasons.push("Academic match validated (45% Gen / 40% OBC/SC/ST rule formally passed).");
+                } 
+                else if (budget === 'mid') {
+                    if (isKalingaEligible) {
+                        recommendation = "KALINGA UNIVERSITY [KU]";
+                        matchColor = "var(--primary)";
+                        targetChapterId = "kalinga";
+                        reasons.push("<strong class='text-white'>Regional & Budget Fit:</strong> Profile falls cleanly inside Kalinga's verified target zone matrix. Fee is ₹52,900/semester.");
+                        reasons.push("Valid Private Sector professional application.");
+                        reasons.push("Academic match validated (45% Gen / 40% OBC/SC/ST rule formally passed).");
+                    } else {
+                        recommendation = "SANSKRITI UNIVERSITY [SUE]";
+                        matchColor = "var(--primary)";
+                        targetChapterId = "sanskriti";
+                        reasons.push("<strong class='text-danger'>Kalinga Regional Cap:</strong> Selected location falls completely outside Kalinga's target maps and NCR district segments.");
+                        reasons.push("Routed to Sanskriti University (₹48.5K) which supports seamless pan-India professional application onboarding.");
+                        reasons.push("Academic match validated (45% Gen / 40% OBC/SC/ST rule formally passed).");
+                    }
+                } 
+                else { // High / Premium Budget Tracks
+                    if (ncrRegions.includes(location) && lingayasEligible) {
+                        recommendation = "LINGAYA'S VIDYAPEETH [LV]";
+                        matchColor = "var(--accent)";
+                        targetChapterId = "lingayas";
+                        reasons.push("<strong class='text-white'>Premium Profile Match:</strong> Profile can comfortably afford standard premium tier terms (₹67,500/semester).");
+                        reasons.push("Geographic Validation Passed: Inside NCR (Fully satisfies Lingaya's mandatory campus proximity rule).");
+                        reasons.push("Academic match validated (Flat 50% rule passed).");
+                    } else if (isKalingaEligible) {
+                        recommendation = "KALINGA UNIVERSITY [KU]";
+                        matchColor = "var(--primary)";
+                        targetChapterId = "kalinga";
+                        if (ncrRegions.includes(location) && !lingayasEligible) {
+                            reasons.push("<strong class='text-danger'>Lingaya's Blocked:</strong> Fails the strict 50% flat academic requirement for Lingaya's.");
+                        }
+                        reasons.push("<strong class='text-white'>Target Onboarding Zone:</strong> Location falls perfectly under Kalinga's high-priority state maps, offering excellent corporate flexible shift framework value.");
+                        reasons.push("Academic match validated (45% Gen / 40% OBC/SC/ST rule formally passed).");
+                    } else {
+                        recommendation = "SANSKRITI UNIVERSITY [SUE]";
+                        matchColor = "var(--primary)";
+                        targetChapterId = "sanskriti";
+                        reasons.push("<strong class='text-white'>Global Private Route:</strong> Location is outside both Lingaya's core radius and Kalinga's strict regional boundary maps.");
+                        reasons.push("Sanskriti University remains the optimal choice for flexible, compliant multi-state execution.");
+                        reasons.push("Academic match validated (45% Gen / 40% OBC/SC/ST rule formally passed).");
+                    }
+                }
+            }
+
+            // Display Refined System Output
+            resTitle.innerHTML = `>> SYSTEM RECOMMENDATION: <span style="color:${matchColor}; margin-left: 10px;">${recommendation}</span>`;
+            
+            resDiv.style.borderColor = matchColor;
+            resDiv.style.boxShadow = `0 0 30px ${matchColor}30`;
+
+            reasons.forEach(r => {
+                let li = document.createElement('li');
+                li.innerHTML = r;
+                resReasons.appendChild(li);
+            });
+
+            // ADD CLICKABLE REDIRECT BUTTON IF VALID
+            if(targetChapterId !== "") {
+                resAction.innerHTML = `<button class="go-to-btn" onclick="showChapter('${targetChapterId}')">Go to ${recommendation.split(' [')[0]} Chapter →</button>`;
+            }
+        }
+    </script>
+</body>
+</html>
